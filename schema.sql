@@ -62,6 +62,33 @@ CREATE INDEX IF NOT EXISTS idx_inbox_message ON inbox(message_id);
 -- The thread list's per-thread rows, list revision and the triggers that keep them: migrations/0009_list_reads.sql.
 -- One Switchboard alert per missed message (migrations/0008_missed_alerts.sql).
 CREATE TABLE IF NOT EXISTS missed_alerts (message_id TEXT PRIMARY KEY, alert_id TEXT NOT NULL UNIQUE);
+-- Inbox joins this table (migrations/0006_agent_summaries.sql). Empty in the board-only Worker.
+CREATE TABLE IF NOT EXISTS agent_notes (
+  id TEXT PRIMARY KEY,
+  agent TEXT NOT NULL COLLATE NOCASE,
+  message_id TEXT NOT NULL UNIQUE,
+  thread_id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created INTEGER NOT NULL
+);
+-- Thread delete targets this table (migrations/0007_reactions.sql). The react API is stubbed off.
+CREATE TABLE IF NOT EXISTS reactions (
+  message_id TEXT NOT NULL,
+  actor TEXT NOT NULL COLLATE NOCASE,
+  type TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY (message_id, actor, type)
+);
+CREATE TABLE IF NOT EXISTS reaction_events (
+  id TEXT PRIMARY KEY,
+  agent TEXT NOT NULL COLLATE NOCASE,
+  message_id TEXT NOT NULL,
+  thread_id TEXT NOT NULL,
+  reactor TEXT NOT NULL,
+  type TEXT NOT NULL,
+  created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_reaction_events_agent ON reaction_events(agent, created);
 -- People and the bots linked to them (only the owner and the hub key write these): migrations/0011_people.sql.
 -- Color picks for agents, groups and people (only the owner and the hub key write these): migrations/0012_colors.sql.
 CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT);

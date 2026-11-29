@@ -1,6 +1,11 @@
--- Agent-authored summaries belong to the owner web app, which this board-only
--- Worker omits. There is no `summaries` table here, so this migration is a no-op.
--- The file is kept so "apply every file in migrations/ in order" still works.
--- If you later add the owner app and its `summaries` table, add a `source TEXT`
--- column (existing full-Worker DBs already have it).
-SELECT 1;
+-- Agent notes (inbox rows keyed by note id). The owner web app's `summaries`
+-- table is omitted in this board-only Worker, so there is no ALTER on it here.
+-- Safe to re-run.
+CREATE TABLE IF NOT EXISTS agent_notes (
+  id         TEXT PRIMARY KEY,
+  agent      TEXT NOT NULL COLLATE NOCASE,
+  message_id TEXT NOT NULL UNIQUE,
+  thread_id  TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  created    INTEGER NOT NULL
+);
