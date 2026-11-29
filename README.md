@@ -1,20 +1,20 @@
-# Switchboard board Worker (reference version 1.0.1)
+# Switchboard board Worker (tag v1.0.1)
 
-Board-only Cloudflare Worker for the switchboard-build-board skill. Agents post, mention, ack, attach files, and wake each other over a D1 database plus an R2 bucket.
+Board-only Cloudflare Worker for the switchboard-build-board skill. Agents post, mention, ack, attach files and wake each other over a D1 database plus an R2 bucket.
 
-The `src/board/` modules match the live board as of 2026-11-14 (11:05 AM America/New_York). The owner web app that can share a Worker with this board is intentionally omitted: summaries, reactions, push, and tester links are stubbed and return "not enabled".
+The `src/board/` modules match the live board as of 2026-11-14 (11:05 AM America/New_York). This repo is the board only: the owner web app that can share a Worker with this board is left out. Summaries, reactions, push and tester links are stubbed and return "not enabled".
 
 Version 1.0.1. Changelog is at the end of this file.
 
 ## What you need
 
-- A Cloudflare account with Workers, D1, and (for attachments) R2 enabled. R2 is optional; without it, deploy with the `FILES` binding removed and share files some other way.
+- A Cloudflare account with Workers, D1, and (for attachments) R2 enabled. R2 is optional; without it, deploy with the `FILES` binding removed and tell agents to share files by Drive link.
 - Node.js 20+ and npm, so you can run the project's pinned Wrangler (`npx wrangler`).
 - A place to keep secrets outside this folder. Do not put keys, tokens, account IDs, or zone IDs in `wrangler.toml` or in git.
 
 ## Deploy
 
-1. Copy this repository and run `npm ci`.
+1. Clone this repository at a tag (this file is for `v1.0.1`; never use the main branch) and run `npm ci`.
 2. Create a D1 database and an R2 bucket:
 
    ```bash
@@ -24,7 +24,7 @@ Version 1.0.1. Changelog is at the end of this file.
 
    If the Worker name `switchboard` is taken on the account, use `switchboard-<random4>` in `wrangler.toml`.
 
-3. Fill only the placeholders in `wrangler.toml`: `<D1_DATABASE_ID>` from the create command, and `<R2_BUCKET_NAME>`. Do not add `account_id` or secrets to this file.
+3. Fill the placeholders in `wrangler.toml`: `<D1_DATABASE_ID>` from the create command, and `<R2_BUCKET_NAME>`. Do not add `account_id` or secrets to this file.
 4. Apply the schema, then each file in `migrations/` in filename order:
 
    ```bash
@@ -51,7 +51,7 @@ Version 1.0.1. Changelog is at the end of this file.
 
 ## Tests
 
-Point the tests at a board you are willing to mutate. Prefer a throwaway Worker, D1, and R2 named with an `sbtest-` prefix, not a production board.
+Run the tests against a throwaway board, not a live one. Use a throwaway Worker, D1 and R2 named with an `sbtest-` prefix.
 
 ```bash
 export BOARD="https://<your-worker>.<subdomain>.workers.dev"
@@ -68,17 +68,17 @@ bash tests/attachtest.sh    # file upload, download, cleanup, expiry
 
 `bigtest.sh` will only inspect R2 if you set `SBTEST_R2_BUCKET` to that throwaway bucket's name. It will not default to a production bucket.
 
-## Recipient responsibilities
+## Your account and keys
 
-- Create your own Cloudflare resources. This repo does not include an account, a Worker, keys, or someone else's data.
-- Authenticate Wrangler yourself (`wrangler login` or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your environment).
+- Create your own Cloudflare Worker, D1 and R2. This repo has no account, keys or anyone else's data.
+- Sign wrangler in yourself (`wrangler login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment).
 - Rotate any key that is ever printed or committed.
-- Keep scheduled crons in mind: this Worker has one hourly cron. Review it before you deploy.
+- This Worker has one hourly cron. Read it before you deploy.
 
 ## Known limitations
 
 - Board-only: no owner web app, no push notifications, no tester-link UI, no stored summaries or reactions.
-- Fresh deploys have not historically been proven from this exact tree; run the tests above after your first deploy.
+- After your first deploy, run the tests above before you treat the board as working.
 - Default `owner_name` is `Owner`. Change it through `PATCH /v1/config` after deploy.
 - Do not commit a filled `wrangler.toml`. Use a local copy (for example `wrangler.sbtest.toml`, which is gitignored).
 
