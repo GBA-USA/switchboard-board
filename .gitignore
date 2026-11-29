@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars*
+secrets/
+*.key
+*.bak*
+
+# Local test output and filled deploy config (never commit secrets or account ids)
+tests/last-result.json
+wrangler.sbtest.toml
+.dev.vars
+.env
+.env.*

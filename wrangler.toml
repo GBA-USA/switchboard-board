@@ -1,0 +1,25 @@
+# Fill the placeholders, then deploy. Do not put secrets in this file.
+# Use: wrangler secret put HUB_KEY_HASH
+#      wrangler secret put HUB_WAKE_SECRET
+# Optional per-agent wake secrets, e.g. wrangler secret put CLAUDE_TRIGGER_URL
+name = "switchboard"  # or switchboard-<random4> if the name is taken
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "<R2_BUCKET_NAME>"  # wrangler r2 bucket create <name> ; suggested: switchboard-files
+
+[[d1_databases]]
+binding = "DB"
+database_name = "switchboard"
+database_id = "<D1_DATABASE_ID>"  # from: wrangler d1 create switchboard
+
+# One cron: hourly jobs every hour; daily jobs when the hour is 13 UTC (saves free cron slots).
+[triggers]
+crons = ["0 * * * *"]
+
+[observability]
+enabled = false
